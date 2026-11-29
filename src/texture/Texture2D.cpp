@@ -42,12 +42,12 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
     VkDeviceSize imageSize = stbImage.width * stbImage.height * 4;
 
     VkDeviceMemory stagingBufferMemory;
-    VkBuffer stagingBuffer = vktools::create_buffer(imageSize,
-                                                    VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                                                    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-                                                    &stagingBufferMemory,
-                                                    logicalDevice,
-                                                    physicalDevice);
+    VkBuffer stagingBuffer = vktools::CreateBuffer(imageSize,
+                                                   VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                                                   VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                                                   &stagingBufferMemory,
+                                                   logicalDevice,
+                                                   physicalDevice);
 
     if (!stagingBuffer)
         return false;
@@ -64,37 +64,37 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
 
     const VkExtent2D extent = {static_cast<uint32_t>(stbImage.width), static_cast<uint32_t>(stbImage.height)};
 
-    if (image = vktools::create_image_2D(extent,
-                                         VK_FORMAT_R8G8B8A8_SRGB,
-                                         VK_IMAGE_TILING_OPTIMAL,
-                                         VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-                                         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                                         &imageMemory);
+    if (image = vktools::CreateImage2D(extent,
+                                       VK_FORMAT_R8G8B8A8_SRGB,
+                                       VK_IMAGE_TILING_OPTIMAL,
+                                       VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                                       VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                                       &imageMemory);
         !image)
         return false;
 
-    if (!vktools::transition_image_layout(image,
-                                          VK_FORMAT_R8G8B8A8_SRGB,
-                                          VK_IMAGE_LAYOUT_UNDEFINED,
-                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                          pool))
+    if (!vktools::TransitionImageLayout(image,
+                                        VK_FORMAT_R8G8B8A8_SRGB,
+                                        VK_IMAGE_LAYOUT_UNDEFINED,
+                                        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                        pool))
         return false;
 
-    if (!vktools::copy_buffer_to_image(stagingBuffer,
-                                       image,
-                                       static_cast<uint32_t>(stbImage.width),
-                                       static_cast<uint32_t>(stbImage.height),
-                                       pool))
+    if (!vktools::CopyBufferToImage(stagingBuffer,
+                                    image,
+                                    static_cast<uint32_t>(stbImage.width),
+                                    static_cast<uint32_t>(stbImage.height),
+                                    pool))
         return false;
 
-    if (!vktools::transition_image_layout(image,
-                                          VK_FORMAT_R8G8B8A8_SRGB,
-                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                          VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                                          pool))
+    if (!vktools::TransitionImageLayout(image,
+                                        VK_FORMAT_R8G8B8A8_SRGB,
+                                        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                                        pool))
         return false;
 
-    if (imageView = vktools::create_image_view_2D(image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_ASPECT_COLOR_BIT); !imageView)
+    if (imageView = vktools::CreateImageView2D(image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_ASPECT_COLOR_BIT); !imageView)
         return false;
 
     if (!create_sampler(this, physicalDevice, logicalDevice))

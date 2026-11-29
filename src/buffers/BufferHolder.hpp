@@ -28,12 +28,12 @@ struct BufferHolder
         VkDeviceSize bufferSize = rawData.size_bytes();
 
         VkDeviceMemory stagingBufferMemory;
-        VkBuffer stagingBuffer = vktools::create_buffer(bufferSize,
-                                                        VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                                                        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-                                                        &stagingBufferMemory,
-                                                        logicalDevice,
-                                                        physicalDevice);
+        VkBuffer stagingBuffer = vktools::CreateBuffer(bufferSize,
+                                                       VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                                                       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                                                       &stagingBufferMemory,
+                                                       logicalDevice,
+                                                       physicalDevice);
 
         if (!stagingBuffer)
             return {};
@@ -61,31 +61,31 @@ struct BufferHolder
 
         if (flag != VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)
         {
-            bufferData.handle = vktools::create_buffer(bufferSize,
-                                                       VK_BUFFER_USAGE_TRANSFER_DST_BIT | flag,
-                                                       VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                                                       &bufferData.memory,
-                                                       logicalDevice,
-                                                       physicalDevice);
+            bufferData.handle = vktools::CreateBuffer(bufferSize,
+                                                      VK_BUFFER_USAGE_TRANSFER_DST_BIT | flag,
+                                                      VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                                                      &bufferData.memory,
+                                                      logicalDevice,
+                                                      physicalDevice);
         }
         else
         {
-            bufferData.handle = vktools::create_buffer(bufferSize,
-                                                       VK_BUFFER_USAGE_TRANSFER_DST_BIT | flag,
-                                                       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-                                                       &bufferData.memory,
-                                                       logicalDevice,
-                                                       physicalDevice);
+            bufferData.handle = vktools::CreateBuffer(bufferSize,
+                                                      VK_BUFFER_USAGE_TRANSFER_DST_BIT | flag,
+                                                      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                                                      &bufferData.memory,
+                                                      logicalDevice,
+                                                      physicalDevice);
         }
 
         if (bufferData.handle)
         {
-            vktools::copy_buffer(stagingBuffer,
-                                 bufferData.handle,
-                                 bufferSize,
-                                 logicalDevice,
-                                 pool,
-                                 vkContext->get<VulkanDevice>()->getGraphicsQueue());
+            vktools::CopyBuffer(stagingBuffer,
+                                bufferData.handle,
+                                bufferSize,
+                                logicalDevice,
+                                pool,
+                                vkContext->get<VulkanDevice>()->getGraphicsQueue());
             m_buffers.push_back(bufferData);
 
             return bufferData;
@@ -123,9 +123,9 @@ struct BufferHolder
             {.sType          = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
              .pNext          = nullptr,
              .allocationSize = memRequirements.size,
-             .memoryTypeIndex = vktools::find_memory_type(memRequirements.memoryTypeBits,
-                                                          VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-                                                          vkContext->get<VulkanPhysicalDevice>()->getHandle())};
+             .memoryTypeIndex = vktools::FindMemoryType(memRequirements.memoryTypeBits,
+                                                        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                                                        vkContext->get<VulkanPhysicalDevice>()->getHandle())};
 
         VkDeviceMemory vertexBufferMemory;
 

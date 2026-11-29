@@ -9,7 +9,7 @@
 BEGIN_NAMESPACE_VKTOOLS
 
 
-uint32_t find_memory_type(uint32_t typeFilter, VkMemoryPropertyFlags properties, VkPhysicalDevice gpu) noexcept
+uint32_t FindMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties, VkPhysicalDevice gpu) noexcept
 {
     VkPhysicalDeviceMemoryProperties memProperties;
     vkGetPhysicalDeviceMemoryProperties(gpu, &memProperties);
@@ -26,7 +26,7 @@ uint32_t find_memory_type(uint32_t typeFilter, VkMemoryPropertyFlags properties,
 }
 
 
-VkCommandBuffer begin_single_time_commands(VkDevice device, VkCommandPool pool) noexcept
+VkCommandBuffer BeginSingleTimeCommands(VkDevice device, VkCommandPool pool) noexcept
 {
     const VkCommandBufferAllocateInfo allocInfo = {.sType              = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
                                                    .pNext              = nullptr,
@@ -53,7 +53,7 @@ VkCommandBuffer begin_single_time_commands(VkDevice device, VkCommandPool pool) 
 }
 
 
-void end_single_time_commands(VkCommandBuffer cmd, VkDevice device, VkCommandPool pool, VkQueue queue) noexcept
+void EndSingleTimeCommands(VkCommandBuffer cmd, VkDevice device, VkCommandPool pool, VkQueue queue) noexcept
 {
     vkEndCommandBuffer(cmd);
 
@@ -74,12 +74,12 @@ void end_single_time_commands(VkCommandBuffer cmd, VkDevice device, VkCommandPoo
 }
 
 
-VkBuffer create_buffer(VkDeviceSize          size,
-                       VkBufferUsageFlags    usage,
-                       VkMemoryPropertyFlags properties,
-                       VkDeviceMemory*       bufferMemory,
-                       VkDevice              device,
-                       VkPhysicalDevice      gpu) noexcept
+VkBuffer CreateBuffer(VkDeviceSize          size,
+                      VkBufferUsageFlags    usage,
+                      VkMemoryPropertyFlags properties,
+                      VkDeviceMemory*       bufferMemory,
+                      VkDevice              device,
+                      VkPhysicalDevice      gpu) noexcept
 {
     const VkBufferCreateInfo bufferInfo =
         {.sType                 = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
@@ -103,7 +103,7 @@ VkBuffer create_buffer(VkDeviceSize          size,
         {.sType           = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
          .pNext           = nullptr,
          .allocationSize  = memRequirements.size,
-         .memoryTypeIndex = find_memory_type(memRequirements.memoryTypeBits, properties, gpu)};
+         .memoryTypeIndex = FindMemoryType(memRequirements.memoryTypeBits, properties, gpu)};
 
     if (vkAllocateMemory(device, &allocInfo, nullptr, bufferMemory) != VK_SUCCESS)
     {
@@ -124,27 +124,27 @@ VkBuffer create_buffer(VkDeviceSize          size,
 }
 
 
-void copy_buffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size, VkDevice device, VkCommandPool pool, VkQueue queue) noexcept
+void CopyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size, VkDevice device, VkCommandPool pool, VkQueue queue) noexcept
 {
-    VkCommandBuffer cmd = begin_single_time_commands(device, pool);
+    VkCommandBuffer cmd = BeginSingleTimeCommands(device, pool);
 
     if (cmd)
     {
         const VkBufferCopy copyRegion = {.srcOffset = 0, .dstOffset = 0, .size = size};
 
         vkCmdCopyBuffer(cmd, srcBuffer, dstBuffer, 1, &copyRegion);
-        end_single_time_commands(cmd, device, pool, queue);
+        EndSingleTimeCommands(cmd, device, pool, queue);
     }
 }
 
 
-bool transition_image_layout(VkImage image, VkFormat format, VkImageLayout oldLayout, VkImageLayout newLayout, VkCommandPool pool) noexcept
+bool TransitionImageLayout(VkImage image, VkFormat format, VkImageLayout oldLayout, VkImageLayout newLayout, VkCommandPool pool) noexcept
 {
     auto* logicalDevice = vkContext->get<VulkanDevice>();
     auto  device        = logicalDevice->getHandle();
     auto  queue         = logicalDevice->getGraphicsQueue();
 
-    VkCommandBuffer cmd = begin_single_time_commands(device, pool);
+    VkCommandBuffer cmd = BeginSingleTimeCommands(device, pool);
 
     if (cmd)
     {
@@ -193,14 +193,14 @@ bool transition_image_layout(VkImage image, VkFormat format, VkImageLayout oldLa
         }
         else
         {
-            end_single_time_commands(cmd, device, pool, queue);
+            EndSingleTimeCommands(cmd, device, pool, queue);
 
             return false; // unsupported transition
         }
 
         vkCmdPipelineBarrier(cmd, sourceStage, destinationStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
 
-        end_single_time_commands(cmd, device, pool, queue);
+        EndSingleTimeCommands(cmd, device, pool, queue);
 
         return true;
     }
@@ -209,13 +209,13 @@ bool transition_image_layout(VkImage image, VkFormat format, VkImageLayout oldLa
 }
 
 
-bool copy_buffer_to_image(VkBuffer buffer, VkImage image, uint32_t width, uint32_t height, VkCommandPool pool) noexcept
+bool CopyBufferToImage(VkBuffer buffer, VkImage image, uint32_t width, uint32_t height, VkCommandPool pool) noexcept
 {
     auto* logicalDevice = vkContext->get<VulkanDevice>();
     auto  device        = logicalDevice->getHandle();
     auto  queue         = logicalDevice->getGraphicsQueue();
 
-    VkCommandBuffer cmd = begin_single_time_commands(device, pool);
+    VkCommandBuffer cmd = BeginSingleTimeCommands(device, pool);
 
     if (cmd)
     {
@@ -228,7 +228,7 @@ bool copy_buffer_to_image(VkBuffer buffer, VkImage image, uint32_t width, uint32
              .imageExtent = {.width = width, .height = height, .depth = 1}};
 
         vkCmdCopyBufferToImage(cmd, buffer, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
-        end_single_time_commands(cmd, device, pool, queue);
+        EndSingleTimeCommands(cmd, device, pool, queue);
 
         return true;
     }
@@ -237,12 +237,12 @@ bool copy_buffer_to_image(VkBuffer buffer, VkImage image, uint32_t width, uint32
 }
 
 
-VkImage create_image_2D(VkExtent2D            extent,
-                        VkFormat              format,
-                        VkImageTiling         tiling,
-                        VkImageUsageFlags     usage,
-                        VkMemoryPropertyFlags properties,
-                        VkDeviceMemory*       imageMemory) noexcept
+VkImage CreateImage2D(VkExtent2D            extent,
+                      VkFormat              format,
+                      VkImageTiling         tiling,
+                      VkImageUsageFlags     usage,
+                      VkMemoryPropertyFlags properties,
+                      VkDeviceMemory*       imageMemory) noexcept
 {
     auto physicalDevice = vkContext->get<VulkanPhysicalDevice>()->getHandle();
     auto logicalDevice  = vkContext->get<VulkanDevice>()->getHandle();
@@ -276,7 +276,7 @@ VkImage create_image_2D(VkExtent2D            extent,
         {.sType           = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
          .pNext           = nullptr,
          .allocationSize  = memRequirements.size,
-         .memoryTypeIndex = find_memory_type(memRequirements.memoryTypeBits, properties, physicalDevice)};
+         .memoryTypeIndex = FindMemoryType(memRequirements.memoryTypeBits, properties, physicalDevice)};
 
     if (vkAllocateMemory(logicalDevice, &allocInfo, nullptr, imageMemory) == VK_SUCCESS)
     {
@@ -288,7 +288,7 @@ VkImage create_image_2D(VkExtent2D            extent,
 }
 
 
-VkImageView create_image_view_2D(VkImage image, VkFormat format, VkImageAspectFlags aspectFlags) noexcept
+VkImageView CreateImageView2D(VkImage image, VkFormat format, VkImageAspectFlags aspectFlags) noexcept
 {
     VkImageView imageView = nullptr;
 
@@ -313,10 +313,10 @@ VkImageView create_image_view_2D(VkImage image, VkFormat format, VkImageAspectFl
 }
 
 
-VkFormat find_supported_format(std::span<const VkFormat> formats,
-                               VkImageTiling             tiling,
-                               VkFormatFeatureFlags      features,
-                               VkPhysicalDevice          gpu) noexcept
+VkFormat FindSupportedFormat(std::span<const VkFormat> formats,
+                             VkImageTiling             tiling,
+                             VkFormatFeatureFlags      features,
+                             VkPhysicalDevice          gpu) noexcept
 {
     for (const auto format : formats)
     {
@@ -337,7 +337,7 @@ VkFormat find_supported_format(std::span<const VkFormat> formats,
 }
 
 
-bool has_stencil_component(VkFormat format) noexcept
+bool HasStencilComponent(VkFormat format) noexcept
 {
     return ((format == VK_FORMAT_D32_SFLOAT_S8_UINT) || (format == VK_FORMAT_D24_UNORM_S8_UINT));
 }

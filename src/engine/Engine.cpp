@@ -266,7 +266,7 @@ void Engine::drawFrame() noexcept
         return;
     }
 
-    m_sync.currentFrame = (frame + 1) % MAX_FRAMES_IN_FLIGHT;
+    m_sync.currentFrame = (frame + 1) % MaxFramesInFlight;
 
     vkDeviceWaitIdle(device);
 }

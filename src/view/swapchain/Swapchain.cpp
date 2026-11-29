@@ -156,7 +156,7 @@ bool Swapchain::create() noexcept
                 attachments[i].image  = newImages[i];
                 attachments[i].format = imageFormat;
 
-                if (auto imageView = vktools::create_image_view_2D(newImages[i], imageFormat, VK_IMAGE_ASPECT_COLOR_BIT))
+                if (auto imageView = vktools::CreateImageView2D(newImages[i], imageFormat, VK_IMAGE_ASPECT_COLOR_BIT))
                     attachments[i].imageView = imageView;
                 else
                     return false;
@@ -178,25 +178,25 @@ bool Swapchain::create() noexcept
                                                              VK_FORMAT_D32_SFLOAT_S8_UINT,
                                                              VK_FORMAT_D24_UNORM_S8_UINT};
                 m_depthBuffer.attachment
-                    .format = vktools::find_supported_format(formats,
-                                                             VK_IMAGE_TILING_OPTIMAL,
-                                                             VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT,
-                                                             context->get<VulkanPhysicalDevice>()->getHandle());
+                    .format = vktools::FindSupportedFormat(formats,
+                                                           VK_IMAGE_TILING_OPTIMAL,
+                                                           VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT,
+                                                           context->get<VulkanPhysicalDevice>()->getHandle());
             }
 
             if (m_depthBuffer.attachment.format != VK_FORMAT_UNDEFINED)
             {
-                m_depthBuffer.attachment.image = vktools::create_image_2D(m_extent,
-                                                                          m_depthBuffer.attachment.format,
-                                                                          VK_IMAGE_TILING_OPTIMAL,
-                                                                          VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-                                                                          VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                                                                          &m_depthBuffer.memory);
+                m_depthBuffer.attachment.image = vktools::CreateImage2D(m_extent,
+                                                                        m_depthBuffer.attachment.format,
+                                                                        VK_IMAGE_TILING_OPTIMAL,
+                                                                        VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+                                                                        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                                                                        &m_depthBuffer.memory);
 
                 if (m_depthBuffer.attachment.image)
-                    m_depthBuffer.attachment.imageView = vktools::create_image_view_2D(m_depthBuffer.attachment.image,
-                                                                                       m_depthBuffer.attachment.format,
-                                                                                       VK_IMAGE_ASPECT_DEPTH_BIT);
+                    m_depthBuffer.attachment.imageView = vktools::CreateImageView2D(m_depthBuffer.attachment.image,
+                                                                                    m_depthBuffer.attachment.format,
+                                                                                    VK_IMAGE_ASPECT_DEPTH_BIT);
 
                 if (m_depthBuffer.attachment.imageView)
                     return true;

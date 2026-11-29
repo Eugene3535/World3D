@@ -10,8 +10,8 @@ struct SyncManager
     bool create() noexcept;
     void destroy() noexcept;
 
-    std::array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> imageAvailableSemaphores = {nullptr, nullptr};
-    std::array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> renderFinishedSemaphores = {nullptr, nullptr};
-    std::array<VkFence, MAX_FRAMES_IN_FLIGHT>     inFlightFences           = {nullptr, nullptr};
-    uint32_t                                      currentFrame             = 0;
+    std::array<VkSemaphore, MaxFramesInFlight> imageAvailableSemaphores = {nullptr, nullptr};
+    std::array<VkSemaphore, MaxFramesInFlight> renderFinishedSemaphores = {nullptr, nullptr};
+    std::array<VkFence, MaxFramesInFlight>     inFlightFences           = {nullptr, nullptr};
+    uint32_t                                   currentFrame             = 0;
 };

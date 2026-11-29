@@ -12,7 +12,7 @@ bool SyncManager::create() noexcept
                                          .pNext = nullptr,
                                          .flags = VK_FENCE_CREATE_SIGNALED_BIT};
 
-    for (uint32_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
+    for (uint32_t i = 0; i < MaxFramesInFlight; ++i)
     {
         if (vkCreateSemaphore(logicalDevice, &semaphoreInfo, nullptr, &imageAvailableSemaphores[i]) != VK_SUCCESS)
             return false;
@@ -32,7 +32,7 @@ void SyncManager::destroy() noexcept
 {
     const auto logicalDevice = vkContext->get<VulkanDevice>()->getHandle();
 
-    for (uint32_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
+    for (uint32_t i = 0; i < MaxFramesInFlight; ++i)
     {
         vkDestroySemaphore(logicalDevice, renderFinishedSemaphores[i], nullptr);
         vkDestroySemaphore(logicalDevice, imageAvailableSemaphores[i], nullptr);
