@@ -105,8 +105,8 @@ bool Engine::createPipeline() noexcept
         if (!m_texture.loadFromFile(imagePath, m_commandPool.handle))
             return false;
 
-        const VkDescriptorImageInfo imageInfo = {.sampler     = m_texture.sampler,
-                                                 .imageView   = m_texture.imageView,
+        const VkDescriptorImageInfo imageInfo = {.sampler     = m_texture.getSampler(),
+                                                 .imageView   = m_texture.getImageView(),
                                                  .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
 
         m_descriptorPool.writeCombinedImageSampler(&imageInfo, m_descriptorSet, 0);
@@ -115,7 +115,7 @@ bool Engine::createPipeline() noexcept
     {
         Grid3D grid = {.cellCount = {5, 5},
                        .isTiled   = true,
-                       .texture   = {.size = m_texture.m_size, .isEnabled = true, .isRepeated = false}};
+                       .texture   = {.size = m_texture.getSize(), .isEnabled = true, .isRepeated = false}};
 
         if (!grid.create())
             return false;

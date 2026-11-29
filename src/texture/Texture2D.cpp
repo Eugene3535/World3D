@@ -6,30 +6,42 @@
 #include "utils/Tools.hpp"
 
 
-namespace
+template<class T>
+static void DestroyResource(VkDevice device, T& resource, void(*pfnDestroy)(VkDevice, T, const VkAllocationCallbacks*)) noexcept
 {
+    if (resource)
+    {
+        pfnDestroy(device, resource, VK_NULL_HANDLE);
+        resource = VK_NULL_HANDLE;
+    }
+}
+
+
 struct BufferMemoryDeleter
 {
     ~BufferMemoryDeleter()
     {
-        if (buffer)
-            vkDestroyBuffer(device, buffer, nullptr);
-        if (memory)
-            vkFreeMemory(device, memory, nullptr);
+        const auto device = vkContext->get<VulkanDevice>()->getHandle();
+
+        DestroyResource<VkBuffer>(device, buffer, vkDestroyBuffer);
+        DestroyResource<VkDeviceMemory>(device, memory, vkFreeMemory);
     }
 
     VkDeviceMemory memory = nullptr;
     VkBuffer       buffer = nullptr;
-    VkDevice       device = nullptr;
 };
 
 
-bool create_sampler(Texture2D* texture, VkPhysicalDevice gpu, VkDevice device) noexcept;
-} // namespace
+
+
+Texture2D::Texture2D()  noexcept = default;
+Texture2D::~Texture2D() noexcept = default;
 
 
 bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPool pool) noexcept
 {
+    destroy();
+
     const auto physicalDevice = vkContext->get<VulkanPhysicalDevice>()->getHandle();
     const auto logicalDevice  = vkContext->get<VulkanDevice>()->getHandle();
 
@@ -52,7 +64,7 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
     if (!stagingBuffer)
         return false;
 
-    BufferMemoryDeleter guard = {stagingBufferMemory, stagingBuffer, logicalDevice};
+    BufferMemoryDeleter guard = {stagingBufferMemory, stagingBuffer};
 
     if (void* data; vkMapMemory(logicalDevice, stagingBufferMemory, 0, imageSize, 0, &data) == VK_SUCCESS)
     {
@@ -64,16 +76,16 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
 
     const VkExtent2D extent = {static_cast<uint32_t>(stbImage.width), static_cast<uint32_t>(stbImage.height)};
 
-    if (image = vktools::CreateImage2D(extent,
+    if (m_image = vktools::CreateImage2D(extent,
                                        VK_FORMAT_R8G8B8A8_SRGB,
                                        VK_IMAGE_TILING_OPTIMAL,
                                        VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
                                        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                                       &imageMemory);
-        !image)
+                                       &m_imageMemory);
+        !m_image)
         return false;
 
-    if (!vktools::TransitionImageLayout(image,
+    if (!vktools::TransitionImageLayout(m_image,
                                         VK_FORMAT_R8G8B8A8_SRGB,
                                         VK_IMAGE_LAYOUT_UNDEFINED,
                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
@@ -81,23 +93,23 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
         return false;
 
     if (!vktools::CopyBufferToImage(stagingBuffer,
-                                    image,
+                                    m_image,
                                     static_cast<uint32_t>(stbImage.width),
                                     static_cast<uint32_t>(stbImage.height),
                                     pool))
         return false;
 
-    if (!vktools::TransitionImageLayout(image,
+    if (!vktools::TransitionImageLayout(m_image,
                                         VK_FORMAT_R8G8B8A8_SRGB,
                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                         VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
                                         pool))
         return false;
 
-    if (imageView = vktools::CreateImageView2D(image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_ASPECT_COLOR_BIT); !imageView)
+    if (m_imageView = vktools::CreateImageView2D(m_image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_ASPECT_COLOR_BIT); !m_imageView)
         return false;
 
-    if (!create_sampler(this, physicalDevice, logicalDevice))
+    if (!createSampler())
         return false;
 
     return true;
@@ -106,20 +118,40 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
 
 void Texture2D::destroy() noexcept
 {
-    const auto logicalDevice = vkContext->get<VulkanDevice>()->getHandle();
+    const auto device = vkContext->get<VulkanDevice>()->getHandle();
 
-    vkDestroySampler(logicalDevice, sampler, nullptr);
-    vkDestroyImageView(logicalDevice, imageView, nullptr);
-    vkDestroyImage(logicalDevice, image, nullptr);
-    vkFreeMemory(logicalDevice, imageMemory, nullptr);
+    DestroyResource<VkSampler>(device, m_sampler, vkDestroySampler);
+    DestroyResource<VkImageView>(device, m_imageView, vkDestroyImageView);
+    DestroyResource<VkImage>(device, m_image, vkDestroyImage);
+    DestroyResource<VkDeviceMemory>(device, m_imageMemory, vkFreeMemory);
 }
 
-namespace
+
+VkImageView Texture2D::getImageView() const noexcept
 {
-bool create_sampler(Texture2D* texture, VkPhysicalDevice gpu, VkDevice device) noexcept
+    return m_imageView;
+}
+
+
+VkSampler Texture2D::getSampler() const noexcept
 {
+    return m_sampler;
+}
+
+
+ivec2s Texture2D::getSize() const noexcept
+{
+    return m_size;
+}
+
+
+bool Texture2D::createSampler() noexcept
+{
+    const auto physicalDevice = vkContext->get<VulkanPhysicalDevice>()->getHandle();
+    const auto device  = vkContext->get<VulkanDevice>()->getHandle();
+
     VkPhysicalDeviceProperties properties;
-    vkGetPhysicalDeviceProperties(gpu, &properties);
+    vkGetPhysicalDeviceProperties(physicalDevice, &properties);
 
     const VkSamplerCreateInfo samplerInfo =
         {.sType                   = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
@@ -141,6 +173,5 @@ bool create_sampler(Texture2D* texture, VkPhysicalDevice gpu, VkDevice device) n
          .borderColor             = VK_BORDER_COLOR_INT_OPAQUE_BLACK,
          .unnormalizedCoordinates = VK_FALSE};
 
-    return (vkCreateSampler(device, &samplerInfo, nullptr, &texture->sampler) == VK_SUCCESS);
+    return (vkCreateSampler(device, &samplerInfo, nullptr, &m_sampler) == VK_SUCCESS);
 }
-} // namespace
