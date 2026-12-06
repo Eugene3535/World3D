@@ -32,12 +32,17 @@ bool VulkanContext::create() noexcept
     if (!m_logicalDevice.create(m_physicalDevice.getHandle()))
         return false;
 
+    if (!m_allocator.create(m_instance.getHandle(), m_physicalDevice.getHandle(), m_logicalDevice.getHandle()))
+        return false;
+
     return true;
 }
 
 
 void VulkanContext::destroy() noexcept
 {
+    m_allocator.destroy();
+
     if (auto device = m_logicalDevice.getHandle())
         vkDestroyDevice(device, nullptr);
 

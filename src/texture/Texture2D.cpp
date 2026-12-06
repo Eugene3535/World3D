@@ -6,8 +6,8 @@
 #include "utils/Tools.hpp"
 
 
-template<class T>
-static void DestroyResource(VkDevice device, T& resource, void(*pfnDestroy)(VkDevice, T, const VkAllocationCallbacks*)) noexcept
+template <class T>
+static void DestroyResource(VkDevice device, T& resource, void (*pfnDestroy)(VkDevice, T, const VkAllocationCallbacks*)) noexcept
 {
     if (resource)
     {
@@ -32,9 +32,7 @@ struct BufferMemoryDeleter
 };
 
 
-
-
-Texture2D::Texture2D()  noexcept = default;
+Texture2D::Texture2D() noexcept  = default;
 Texture2D::~Texture2D() noexcept = default;
 
 
@@ -77,11 +75,11 @@ bool Texture2D::loadFromFile(const std::filesystem::path& filepath, VkCommandPoo
     const VkExtent2D extent = {static_cast<uint32_t>(stbImage.width), static_cast<uint32_t>(stbImage.height)};
 
     if (m_image = vktools::CreateImage2D(extent,
-                                       VK_FORMAT_R8G8B8A8_SRGB,
-                                       VK_IMAGE_TILING_OPTIMAL,
-                                       VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-                                       VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                                       &m_imageMemory);
+                                         VK_FORMAT_R8G8B8A8_SRGB,
+                                         VK_IMAGE_TILING_OPTIMAL,
+                                         VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                                         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                                         &m_imageMemory);
         !m_image)
         return false;
 
@@ -148,7 +146,7 @@ ivec2s Texture2D::getSize() const noexcept
 bool Texture2D::createSampler() noexcept
 {
     const auto physicalDevice = vkContext->get<VulkanPhysicalDevice>()->getHandle();
-    const auto device  = vkContext->get<VulkanDevice>()->getHandle();
+    const auto device         = vkContext->get<VulkanDevice>()->getHandle();
 
     VkPhysicalDeviceProperties properties;
     vkGetPhysicalDeviceProperties(physicalDevice, &properties);

@@ -16,7 +16,7 @@ public:
 
     VkImageView getImageView() const noexcept;
     VkSampler   getSampler() const noexcept;
-    ivec2s getSize() const noexcept;
+    ivec2s      getSize() const noexcept;
 
 private:
     bool createSampler() noexcept;
@@ -25,5 +25,5 @@ private:
     VkImage        m_image       = nullptr;
     VkImageView    m_imageView   = nullptr;
     VkSampler      m_sampler     = nullptr;
-    ivec2s m_size{0, 0};
+    ivec2s         m_size{0, 0};
 };

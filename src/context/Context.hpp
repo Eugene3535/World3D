@@ -5,6 +5,7 @@
 #include "context/device/VulkanDevice.hpp"
 #include "context/gpu/VulkanPhysicalDevice.hpp"
 #include "context/instance/VulkanInstance.hpp"
+#include "context/allocator/VulkanAllocator.hpp"
 
 
 class VulkanContext final
@@ -20,12 +21,12 @@ public:
     {
         if constexpr (std::is_same_v<T, VulkanInstance>)
             return &m_instance;
-
-        if constexpr (std::is_same_v<T, VulkanPhysicalDevice>)
+        else if constexpr (std::is_same_v<T, VulkanPhysicalDevice>)
             return &m_physicalDevice;
-
-        if constexpr (std::is_same_v<T, VulkanDevice>)
+        else if constexpr (std::is_same_v<T, VulkanDevice>)
             return &m_logicalDevice;
+        else if constexpr (std::is_same_v<T, VulkanAllocator>)
+            return &m_allocator;
 
         return nullptr;
     }
@@ -36,6 +37,7 @@ private:
     VulkanInstance       m_instance;
     VulkanPhysicalDevice m_physicalDevice;
     VulkanDevice         m_logicalDevice;
+    VulkanAllocator m_allocator;
 };
 
 #define vkContext VulkanContext::getContext()

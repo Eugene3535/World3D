@@ -195,13 +195,12 @@ void Engine::drawFrame() noexcept
     }
 
     VkCommandBuffer commandBuffer = m_commandPool.commandBuffers[frame];
-    VkDescriptorSet descriptorSet = m_descriptorSet;
-
+    
     if (!m_renderer.begin(commandBuffer, imageIndex))
         return;
 
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipeline.handle);
-    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipeline.layout, 0, 1, &descriptorSet, 0, nullptr);
+    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipeline.layout, 0, 1, &m_descriptorSet, 0, nullptr);
 
     //  update matrices
     mat4s projection          = glms_perspective(glm_rad(60.f), m_width / (float)m_height, 0.1f, 100.f);

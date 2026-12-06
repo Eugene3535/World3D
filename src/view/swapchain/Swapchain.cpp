@@ -162,7 +162,7 @@ bool Swapchain::create() noexcept
                     return false;
             }
 
-            //          Depth buffering
+            // Depth buffering
             if (m_depthBuffer.attachment.imageView)
                 vkDestroyImageView(device, m_depthBuffer.attachment.imageView, nullptr);
 

@@ -18,9 +18,9 @@ bool DescriptorPool::create(std::span<const VkDescriptorPoolSize> poolSizes) noe
 
 bool DescriptorPool::allocateDescriptorSet(VkDescriptorSet* descriptorSet, const VkDescriptorSetLayout* layout) noexcept
 {
-    const VkDescriptorSetAllocateInfo allocateInfo = {.sType          = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
-                                                      .pNext          = nullptr,
-                                                      .descriptorPool = handle,
+    const VkDescriptorSetAllocateInfo allocateInfo = {.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+                                                      .pNext              = nullptr,
+                                                      .descriptorPool     = handle,
                                                       .descriptorSetCount = 1,
                                                       .pSetLayouts        = layout};
 
